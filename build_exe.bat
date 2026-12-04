@@ -9,7 +9,7 @@ echo [1/2] Installing libraries...
 if errorlevel 1 goto :fail
 
 echo [2/2] Building .exe ...
-%PY% -m PyInstaller --noconfirm --onefile --windowed --name "QR Code Studio" --collect-data customtkinter qr_app.py
+%PY% -m PyInstaller --noconfirm --onefile --windowed --name "QR Code Studio" --icon "assetspp.ico" --add-data "assetspp.ico;assets" --collect-data customtkinter qr_app.py
 if errorlevel 1 goto :fail
 
 echo.

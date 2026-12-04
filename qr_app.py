@@ -7,6 +7,7 @@ QR Code Studio — โปรแกรมสร้าง QR Code ปรับส�
 """
 
 import os
+import sys
 import tkinter as tk
 import tkinter.font as tkfont
 from tkinter import colorchooser, filedialog, messagebox
@@ -42,6 +43,15 @@ PRESETS = [  # (สีจุด, สีพื้น)
 PREVIEW = 380
 
 ctk.set_appearance_mode("light")
+
+
+def resource_path(rel):
+    """หา path ไฟล์ทั้งตอนรันเป็น .py และตอนเป็น .exe (PyInstaller แตกไฟล์ไว้ที่ sys._MEIPASS)"""
+    base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+    return os.path.join(base, rel)
+
+
+APP_ICON = resource_path(os.path.join("assets", "app.ico"))
 
 
 # ---------- ส่วนสร้าง QR ----------
@@ -100,6 +110,11 @@ class App(ctk.CTk):
         self.geometry("1060x720")
         self.minsize(920, 620)
         self.configure(fg_color=BG)
+        if os.path.exists(APP_ICON):
+            try:
+                self.iconbitmap(APP_ICON)
+            except tk.TclError:
+                pass
 
         fams = set(tkfont.families())
         self.fam = next((f for f in ("Leelawadee UI", "Noto Sans Thai", "Sarabun", "Tahoma") if f in fams), None)
@@ -405,4 +420,11 @@ class App(ctk.CTk):
 
 
 if __name__ == "__main__":
+    if sys.platform == "win32":
+        # ให้ taskbar แสดงไอคอนของแอป แทนไอคอน Python ตอนรันจาก .py
+        try:
+            import ctypes
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("QRCodeStudio.App")
+        except (AttributeError, OSError):
+            pass
     App().mainloop()
